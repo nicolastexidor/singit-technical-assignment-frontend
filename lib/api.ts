@@ -148,8 +148,8 @@ export async function createPracticeSession(
   const raw = await fetchAPI<any>(`/users/${userId}/sessions`, {
     method: 'POST',
     body: JSON.stringify({
-      sourceLanguage: 'en',
-      translationLanguage: 'es',
+      learningLanguage: 'en',
+      nativeLanguage: 'es',
       limit: options?.exerciseCount ?? 5,
       exerciseTypes: options?.exerciseTypes ?? ['word_meaning', 'reverse_translation', 'word_to_image'],
     }),
