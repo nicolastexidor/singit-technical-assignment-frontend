@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { createPracticeSession, submitAttempt } from '@/lib/api';
 import type { PracticeSession, Exercise, AttemptResult, ExerciseType } from '@/lib/types';
-import { Dumbbell, ArrowRight, CheckCircle, XCircle, Loader2, Image as ImageIcon } from 'lucide-react';
+import { Dumbbell, ArrowRight, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface PracticeModeProps {
@@ -24,21 +24,21 @@ export function PracticeMode({ userId, onComplete }: PracticeModeProps) {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<AttemptResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [sessionError, setSessionError] = useState<string | null>(null);
   const [exerciseCount, setExerciseCount] = useState(5);
-  const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard' | 'all'>('all');
 
   const startSession = async () => {
     setIsLoading(true);
+    setSessionError(null);
     try {
       const newSession = await createPracticeSession(userId, {
         exerciseCount,
-        difficulty: difficulty !== 'all' ? difficulty : undefined,
       });
       setSession(newSession);
       setState('practicing');
       setCurrentIndex(0);
     } catch (error) {
-      console.error('Failed to create session:', error);
+      setSessionError('No words available for practice. Try again or check your vocabulary list.');
     } finally {
       setIsLoading(false);
     }
@@ -83,10 +83,9 @@ export function PracticeMode({ userId, onComplete }: PracticeModeProps) {
       <SetupScreen
         exerciseCount={exerciseCount}
         setExerciseCount={setExerciseCount}
-        difficulty={difficulty}
-        setDifficulty={setDifficulty}
         onStart={startSession}
         isLoading={isLoading}
+        error={sessionError}
       />
     );
   }
@@ -142,19 +141,17 @@ export function PracticeMode({ userId, onComplete }: PracticeModeProps) {
 interface SetupScreenProps {
   exerciseCount: number;
   setExerciseCount: (count: number) => void;
-  difficulty: 'easy' | 'medium' | 'hard' | 'all';
-  setDifficulty: (difficulty: 'easy' | 'medium' | 'hard' | 'all') => void;
   onStart: () => void;
   isLoading: boolean;
+  error: string | null;
 }
 
 function SetupScreen({
   exerciseCount,
   setExerciseCount,
-  difficulty,
-  setDifficulty,
   onStart,
   isLoading,
+  error,
 }: SetupScreenProps) {
   return (
     <div className="max-w-md mx-auto">
@@ -172,7 +169,7 @@ function SetupScreen({
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">Number of Exercises</label>
             <div className="flex gap-2">
-              {[5, 10, 15, 20].map((count) => (
+              {[5, 10].map((count) => (
                 <Button
                   key={count}
                   variant={exerciseCount === count ? 'default' : 'outline'}
@@ -190,26 +187,9 @@ function SetupScreen({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Difficulty</label>
-            <div className="flex gap-2">
-              {(['all', 'easy', 'medium', 'hard'] as const).map((level) => (
-                <Button
-                  key={level}
-                  variant={difficulty === level ? 'default' : 'outline'}
-                  className={cn(
-                    'flex-1 capitalize',
-                    difficulty === level
-                      ? 'bg-primary text-primary-foreground'
-                      : 'border-border text-foreground hover:bg-secondary'
-                  )}
-                  onClick={() => setDifficulty(level)}
-                >
-                  {level}
-                </Button>
-              ))}
-            </div>
-          </div>
+          {error && (
+            <p className="text-sm text-destructive text-center">{error}</p>
+          )}
 
           <Button
             onClick={onStart}

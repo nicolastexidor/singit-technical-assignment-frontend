@@ -7,8 +7,6 @@ export type ExerciseType = 'word_meaning' | 'reverse_translation' | 'word_to_ima
 export interface SongReference {
   songId: string;
   title: string;
-  artist: string;
-  lineText: string;
 }
 
 export interface WordInsight {
@@ -17,7 +15,6 @@ export interface WordInsight {
   translation: string;
   difficulty: 'easy' | 'medium' | 'hard';
   frequency: number;
-  partOfSpeech: string;
   exampleSentence: string;
   songReferences: SongReference[];
   imageUrl?: string;

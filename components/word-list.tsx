@@ -3,14 +3,13 @@
 import { useState } from 'react';
 import useSWR, { mutate } from 'swr';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getUserInsights, updateVocabularyStatus } from '@/lib/api';
 import type { WordInsightWithVocab, VocabularyStatus } from '@/lib/types';
-import { Search, Music, BookOpen, Brain, GraduationCap, EyeOff } from 'lucide-react';
+import { Music, BookOpen, Brain, GraduationCap, EyeOff } from 'lucide-react';
 
 interface WordListProps {
   userId: string;
@@ -30,16 +29,12 @@ const difficultyColors = {
 };
 
 export function WordList({ userId }: WordListProps) {
-  const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<VocabularyStatus | 'all'>('all');
-  const [difficultyFilter, setDifficultyFilter] = useState<string>('all');
 
   const { data: words, error, isLoading } = useSWR<WordInsightWithVocab[]>(
-    userId ? `insights-${userId}-${statusFilter}-${difficultyFilter}-${search}` : null,
+    userId ? `insights-${userId}-${statusFilter}` : null,
     () => getUserInsights(userId, {
       status: statusFilter !== 'all' ? statusFilter : undefined,
-      difficulty: difficultyFilter !== 'all' ? difficultyFilter as 'easy' | 'medium' | 'hard' : undefined,
-      search: search || undefined,
     }),
     { revalidateOnFocus: false }
   );
@@ -47,7 +42,7 @@ export function WordList({ userId }: WordListProps) {
   const handleStatusChange = async (wordId: string, newStatus: VocabularyStatus) => {
     try {
       await updateVocabularyStatus(userId, wordId, newStatus);
-      mutate(`insights-${userId}-${statusFilter}-${difficultyFilter}-${search}`);
+      mutate(`insights-${userId}-${statusFilter}`);
       mutate(`summary-${userId}`);
     } catch (error) {
       console.error('Failed to update status:', error);
@@ -70,41 +65,19 @@ export function WordList({ userId }: WordListProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search words..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 bg-secondary border-border"
-          />
-        </div>
-        <div className="flex gap-2">
-          <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as VocabularyStatus | 'all')}>
-            <SelectTrigger className="w-32 bg-secondary border-border">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="unknown">Unknown</SelectItem>
-              <SelectItem value="learning">Learning</SelectItem>
-              <SelectItem value="known">Known</SelectItem>
-              <SelectItem value="ignored">Ignored</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
-            <SelectTrigger className="w-32 bg-secondary border-border">
-              <SelectValue placeholder="Difficulty" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Levels</SelectItem>
-              <SelectItem value="easy">Easy</SelectItem>
-              <SelectItem value="medium">Medium</SelectItem>
-              <SelectItem value="hard">Hard</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <div className="flex gap-2">
+        <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as VocabularyStatus | 'all')}>
+          <SelectTrigger className="w-32 bg-secondary border-border">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="unknown">Unknown</SelectItem>
+            <SelectItem value="learning">Learning</SelectItem>
+            <SelectItem value="known">Known</SelectItem>
+            <SelectItem value="ignored">Ignored</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {!words || words.length === 0 ? (
@@ -158,7 +131,7 @@ function WordCard({ word, onStatusChange }: WordCardProps) {
         {word.songReferences && word.songReferences.length > 0 && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Music className="h-3 w-3" />
-            <span>{word.songReferences[0].artist} - {word.songReferences[0].title}</span>
+            <span>{word.songReferences[0].title}</span>
           </div>
         )}
 
@@ -195,12 +168,8 @@ function WordCard({ word, onStatusChange }: WordCardProps) {
 function WordListSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <Skeleton className="h-10 flex-1 bg-secondary" />
-        <div className="flex gap-2">
-          <Skeleton className="h-10 w-32 bg-secondary" />
-          <Skeleton className="h-10 w-32 bg-secondary" />
-        </div>
+      <div className="flex gap-2">
+        <Skeleton className="h-10 w-32 bg-secondary" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3, 4, 5, 6].map((i) => (

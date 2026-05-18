@@ -42,13 +42,10 @@ function mapInsightWithVocab(item: any): WordInsightWithVocab {
     translation: insight.translations?.find((t: any) => t.language === 'es')?.text ?? '',
     difficulty: mapDifficulty(insight.difficulty),
     frequency: insight.frequency,
-    partOfSpeech: '',
     exampleSentence: insight.examples?.[0]?.text ?? '',
     songReferences: (insight.songRefs ?? []).map((s: any) => ({
       songId: s.songId,
       title: s.title,
-      artist: '',
-      lineText: '',
     })),
     imageUrl: insight.imageRefs?.[0]?.url,
     vocabularyStatus: vocabularyState.status,
@@ -142,7 +139,6 @@ export async function createPracticeSession(
   options?: {
     exerciseCount?: number;
     exerciseTypes?: ExerciseType[];
-    difficulty?: 'easy' | 'medium' | 'hard';
   }
 ): Promise<PracticeSession> {
   const raw = await fetchAPI<any>(`/users/${userId}/sessions`, {
@@ -151,6 +147,7 @@ export async function createPracticeSession(
       learningLanguage: 'en',
       nativeLanguage: 'es',
       limit: options?.exerciseCount ?? 5,
+      statuses: ['unknown', 'learning', 'known'],
       exerciseTypes: options?.exerciseTypes ?? ['word_meaning', 'reverse_translation', 'word_to_image'],
     }),
   });
